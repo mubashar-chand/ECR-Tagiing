@@ -1,0 +1,2 @@
+# Requirements for ADR-006 test project
+# Add your dependencies here
