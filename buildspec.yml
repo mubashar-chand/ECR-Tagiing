@@ -9,7 +9,7 @@ version: 0.2
 env:
   variables:
     # UPDATE THIS: Your AWS Account ID
-    ECR_ACCOUNT: "YOUR_AWS_ACCOUNT_ID"
+    ECR_ACCOUNT: "655127605729"
     ECR_REGION: "us-east-1"
     ECR_REPO: "adr006-test"
 
