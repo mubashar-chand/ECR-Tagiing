@@ -1,14 +1,7 @@
 version: 0.2
 
-# ===========================================
-# ADR-006 ECR Tagging Strategy Test
-# Single ECR repo, single Docker image
-# Tags: v{version}, {commit-hash}, latest
-# ===========================================
-
 env:
   variables:
-    # UPDATE THIS: Your AWS Account ID
     ECR_ACCOUNT: "655127605729"
     ECR_REGION: "us-east-1"
     ECR_REPO: "adr006-test"
@@ -19,18 +12,13 @@ phases:
       - echo "=========================================="
       - echo "[ADR-006] Pre-Build Phase"
       - echo "=========================================="
-      
-      # Get version from pyproject.toml (per ADR-006)
       - echo "Getting version from pyproject.toml..."
       - export VERSION=$(grep '^version = ' pyproject.toml | sed 's/version = "\(.*\)"/\1/')
       - export COMMIT_SHA=$CODEBUILD_RESOLVED_SOURCE_VERSION
       - export ECR_URI=$ECR_ACCOUNT.dkr.ecr.$ECR_REGION.amazonaws.com
-      
-      - echo "Version: v$VERSION"
-      - echo "Commit:  $COMMIT_SHA"
-      - echo "ECR URI: $ECR_URI/$ECR_REPO"
-      
-      # Login to ECR
+      - echo "Version is v$VERSION"
+      - echo "Commit is $COMMIT_SHA"
+      - echo "ECR URI is $ECR_URI/$ECR_REPO"
       - echo "Logging into ECR..."
       - aws ecr get-login-password --region $ECR_REGION | docker login --username AWS --password-stdin $ECR_URI
       - echo "ECR login successful"
@@ -40,60 +28,31 @@ phases:
       - echo "=========================================="
       - echo "[ADR-006] Build Phase"
       - echo "=========================================="
-      
-      # Build Docker image
       - echo "Building Docker image..."
       - docker build --platform linux/amd64 -t $ECR_REPO:latest .
-      - echo "Docker image built: $ECR_REPO:latest"
+      - echo "Docker image built successfully"
 
   post_build:
     commands:
       - echo "=========================================="
-      - echo "[ADR-006] Post-Build - Tagging & Pushing"
+      - echo "[ADR-006] Post-Build - Tagging and Pushing"
       - echo "=========================================="
-      
-      # Re-export variables (they don't persist between phases)
       - export VERSION=$(grep '^version = ' pyproject.toml | sed 's/version = "\(.*\)"/\1/')
       - export COMMIT_SHA=$CODEBUILD_RESOLVED_SOURCE_VERSION
       - export ECR_URI=$ECR_ACCOUNT.dkr.ecr.$ECR_REGION.amazonaws.com
-      
-      # ===========================================
-      # ADR-006: 3-Tag Strategy
-      # ===========================================
-      
-      # Tag 1: Semantic Version (PRIMARY - human readable, IMMUTABLE)
-      - echo "[ADR-006] Tagging with v$VERSION (PRIMARY)..."
+      - echo "Tagging with v$VERSION..."
       - docker tag $ECR_REPO:latest $ECR_URI/$ECR_REPO:v$VERSION
-      
-      # Tag 2: Commit Hash (AUDIT - traceability, IMMUTABLE)
-      - echo "[ADR-006] Tagging with commit hash (AUDIT)..."
+      - echo "Tagging with commit hash..."
       - docker tag $ECR_REPO:latest $ECR_URI/$ECR_REPO:$COMMIT_SHA
-      
-      # Tag 3: Latest (MUTABLE - Docker convention)
-      - echo "[ADR-006] Tagging as latest..."
+      - echo "Tagging as latest..."
       - docker tag $ECR_REPO:latest $ECR_URI/$ECR_REPO:latest
-      
-      # Push all tags
-      - echo "[ADR-006] Pushing all tags..."
+      - echo "Pushing v$VERSION..."
       - docker push $ECR_URI/$ECR_REPO:v$VERSION
+      - echo "Pushing commit hash..."
       - docker push $ECR_URI/$ECR_REPO:$COMMIT_SHA
+      - echo "Pushing latest..."
       - docker push $ECR_URI/$ECR_REPO:latest
-      
-      # ===========================================
-      # Summary
-      # ===========================================
       - echo "=========================================="
       - echo "[ADR-006] Build Complete!"
       - echo "=========================================="
-      - echo ""
-      - echo "Repository: $ECR_URI/$ECR_REPO"
-      - echo ""
-      - echo "Tags pushed:"
-      - echo "  1. v$VERSION     (PRIMARY - human readable)"
-      - echo "  2. $COMMIT_SHA   (AUDIT - traceability)"
-      - echo "  3. latest        (LATEST - Docker convention)"
-      - echo ""
-      - echo "Per ADR-006:"
-      - echo "  - v$VERSION and $COMMIT_SHA are IMMUTABLE"
-      - echo "  - latest is MUTABLE (points to newest build)"
-      - echo "=========================================="
+      - echo "Tags pushed - v$VERSION, $COMMIT_SHA, latest"
