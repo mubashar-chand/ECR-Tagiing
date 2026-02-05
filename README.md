@@ -1,6 +1,6 @@
 # ADR-006 ECR Tagging Strategy Test
 
-Test project for validating ADR-006 semantic versioning tagging strategy before implementing in production.
+Test project for validating semantic versioning tagging strategy before implementing in production.
 
 ## What This Tests
 
@@ -43,12 +43,12 @@ Replace `YOUR_AWS_ACCOUNT_ID` in these files:
 
 **Makefile (line 12):**
 ```makefile
-ECR_ACCOUNT := 123456789012
+ECR_ACCOUNT := 
 ```
 
 **buildspec.yml (line 13):**
 ```yaml
-ECR_ACCOUNT: "123456789012"
+ECR_ACCOUNT: 
 ```
 
 ### Step 3: Create ECR Repository
